@@ -1,32 +1,26 @@
 """Send chat-completion requests to OpenRouter."""
 
-import json
-from urllib.request import Request, urlopen
+from openai import APIConnectionError, APIStatusError, OpenAI, RateLimitError
 
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "openrouter/free"
 
 
 def complete(payload: dict, api_key: str) -> dict:
     """Send a request and return the assistant message."""
-    request = Request(
-        OPENROUTER_URL,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
-    )
     try:
-        with urlopen(request, timeout=30) as response:
-            result = json.load(response)
-    except (OSError, ValueError) as error:
+        with OpenAI(
+            api_key=api_key, base_url=OPENROUTER_URL, timeout=30, max_retries=0
+        ) as client:
+            completion = client.chat.completions.create(**payload)
+    except RateLimitError as error:
+        raise ValueError("OpenRouter rate limit reached (HTTP 429)") from error
+    except APIStatusError as error:
+        raise ValueError(f"OpenRouter request failed (HTTP {error.status_code})") from error
+    except APIConnectionError as error:
         raise ValueError(f"OpenRouter request failed ({error})") from error
 
-    try:
-        message = result["choices"][0]["message"]
-    except (KeyError, IndexError, TypeError) as error:
-        raise ValueError("Unexpected response from OpenRouter") from error
-    if not isinstance(message, dict):
-        raise ValueError("Unexpected message from OpenRouter")
-    return message
+    choices = getattr(completion, "choices", None)
+    if not choices or choices[0].message is None:
+        raise ValueError("Unexpected response from OpenRouter")
+    return choices[0].message.model_dump(exclude_unset=True)

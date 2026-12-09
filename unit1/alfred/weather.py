@@ -1,8 +1,6 @@
 """Look up current conditions using Open-Meteo's public API."""
 
-import json
-from urllib.parse import urlencode
-from urllib.request import urlopen
+import requests
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
@@ -79,9 +77,10 @@ def get_weather(city: str, country_code: str | None = None) -> dict:
 def _get_json(url: str, parameters: dict) -> dict:
     """Fetch a JSON object from an Open-Meteo endpoint."""
     try:
-        with urlopen(f"{url}?{urlencode(parameters)}", timeout=10) as response:
-            data = json.load(response)
-    except (OSError, ValueError) as error:
+        response = requests.get(url, params=parameters, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+    except requests.RequestException as error:
         raise ValueError(f"Open-Meteo request failed ({error})") from error
     if not isinstance(data, dict):
         raise ValueError("Unexpected response from Open-Meteo")

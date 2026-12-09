@@ -14,6 +14,12 @@
 - **API** — An interface programs use to exchange data. OpenRouter routes model requests. Open-Meteo serves weather data over HTTP. JSON is the text format used for the structured data they exchange.
 - **Geocoding** — Turning a place name into latitude and longitude. The weather API uses those coordinates to find the current conditions.
 
+## Python libraries in the flow
+
+- **OpenAI SDK (`openai`)** sends chat messages to OpenRouter and receives the model's reply.
+- **Pydantic** generates the tool schema and validates the model's arguments from the same input definition.
+- **Requests** sends the city and coordinate lookups to Open-Meteo and reads the JSON responses.
+
 ## One weather lookup
 
 ```mermaid

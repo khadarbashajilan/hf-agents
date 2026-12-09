@@ -2,26 +2,31 @@
 
 import json
 
+from pydantic import BaseModel, ConfigDict, Field
+
 from .openrouter import DEFAULT_MODEL, complete
 from .weather import get_weather
+
+
+class WeatherInputs(BaseModel):
+    """Inputs Alfred accepts for a weather lookup."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    city: str = Field(min_length=1, description="City name, such as Pune.")
+    country_code: str | None = Field(
+        default=None,
+        pattern=r"^[A-Za-z]{2}$",
+        description="Optional two-letter country code, such as IN for India.",
+    )
+
 
 WEATHER_TOOL = {
     "type": "function",
     "function": {
         "name": "get_weather",
         "description": "Get current weather for a city.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "city": {"type": "string", "description": "City name, such as Pune."},
-                "country_code": {
-                    "type": "string",
-                    "description": "Optional two-letter country code, such as IN for India.",
-                },
-            },
-            "required": ["city"],
-            "additionalProperties": False,
-        },
+        "parameters": WeatherInputs.model_json_schema(),
     },
 }
 
@@ -59,8 +64,8 @@ def answer_question(
         return _answer_text(reply)
 
     # The model proposes a call. Python validates the request and runs the tool.
-    call_id, city, country_code = _weather_call(reply["tool_calls"])
-    weather = get_weather(city, country_code)
+    call_id, inputs = _weather_call(reply["tool_calls"])
+    weather = get_weather(inputs.city, inputs.country_code)
 
     # Return the data with its call ID so the model can answer the original question.
     tool_result = {
@@ -74,29 +79,18 @@ def answer_question(
     return f"{answer}\n\nWeather data by Open-Meteo (https://open-meteo.com/)."
 
 
-def _weather_call(tool_calls: list[dict]) -> tuple[str, str, str | None]:
-    """Extract the call ID, city, and optional country code."""
+def _weather_call(tool_calls: list[dict]) -> tuple[str, WeatherInputs]:
+    """Validate the requested tool and its inputs, and return its call ID."""
     try:
         (call,) = tool_calls
         call_id = call["id"]
         function = call["function"]
-        arguments = json.loads(function["arguments"])
-        city = arguments["city"]
-        country_code = arguments.get("country_code")
         if not isinstance(call_id, str) or not call_id or function["name"] != "get_weather":
             raise ValueError("unexpected tool call")
-        if not isinstance(city, str) or not city.strip():
-            raise ValueError("missing city")
-        if country_code is not None and (
-            not isinstance(country_code, str)
-            or len(country_code) != 2
-            or not country_code.isascii()
-            or not country_code.isalpha()
-        ):
-            raise ValueError("invalid country code")
+        inputs = WeatherInputs.model_validate_json(function["arguments"])
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError("OpenRouter returned an invalid weather tool call") from error
-    return call_id, city.strip(), country_code
+    return call_id, inputs
 
 
 def _answer_text(message: dict) -> str:
