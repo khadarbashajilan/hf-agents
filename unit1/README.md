@@ -16,6 +16,19 @@
 
 ## One weather lookup
 
+```mermaid
+flowchart TD
+    User["User asks a question"] --> Agent["Python sends the question and tool schema"]
+    Agent --> Model{"OpenRouter model response"}
+    Model -->|Direct answer| CLI["CLI prints the answer"]
+    Model -->|get_weather with a city| Tool["Python validates and runs get_weather"]
+    Tool --> Geocode["Open-Meteo converts the city to coordinates"]
+    Geocode --> Weather["Open-Meteo returns current conditions"]
+    Weather --> Result["Python sends the result and call ID back to the model"]
+    Result --> Answer["Model writes the final answer"]
+    Answer --> CLI
+```
+
 1. The model receives a question about Pune along with the available tool schema.
 2. It requests `get_weather` with Pune as the city. Python runs the lookup.
 3. Python sends the weather data back to the model, which uses it to write the answer.
