@@ -41,26 +41,23 @@ SYSTEM_PROMPT = (
 )
 
 
-def answer_question(
-    question: str, api_key: str, model: str = DEFAULT_MODEL, *, use_tools: bool = True
-) -> str:
+def answer_question(question: str, api_key: str, model: str = DEFAULT_MODEL) -> str:
     """Return a direct answer or run one weather lookup before answering."""
-    system_prompt = SYSTEM_PROMPT
-    if not use_tools:
-        system_prompt = (
-            "You are Alfred, a helpful terminal assistant. Answer general questions "
-            "directly. If asked for current weather, explain that weather lookup is disabled."
-        )
     messages = [
-        {"role": "system", "content": system_prompt},
+        {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": question},
     ]
-    payload = {"model": model, "messages": messages, "max_tokens": 768}
-    if use_tools:
-        payload.update(tools=[WEATHER_TOOL], tool_choice="auto", parallel_tool_calls=False)
+    payload = {
+        "model": model,
+        "messages": messages,
+        "max_tokens": 768,
+        "tools": [WEATHER_TOOL],
+        "tool_choice": "auto",
+        "parallel_tool_calls": False,
+    }
 
     reply = complete(payload, api_key)
-    if not use_tools or not reply.get("tool_calls"):
+    if not reply.get("tool_calls"):
         return _answer_text(reply)
 
     # The model proposes a call. Python validates the request and runs the tool.

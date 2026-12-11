@@ -9,7 +9,7 @@ cd unit1
 uv run alfred1 "What is the weather in Pune?"
 ```
 
-The first `uv run` installs the project's dependencies. Pass the whole question as a single quoted argument. Weather questions use the weather tool when it's enabled.
+The first `uv run` installs the project's dependencies. Pass the whole question as a single quoted argument. Alfred can look up current weather using the weather tool.
 
 ### Try more commands
 
@@ -18,11 +18,8 @@ Run these from `unit1`:
 ```bash
 uv run alfred1 "What causes rain?"
 uv run alfred1 "What is the current weather in London, United Kingdom?"
-uv run alfred1 tools list
 uv run alfred1 --help
 ```
-
-If the weather tool shows as off, run `uv run alfred1 tools on` and retry the weather question. Use `uv run alfred1 tools off` to turn it off.
 
 ## Configure OpenRouter
 
@@ -63,17 +60,36 @@ The default model is `openrouter/free`. Set `OPENROUTER_MODEL` to choose another
 
 ## One weather lookup
 
-```mermaid
-flowchart TD
-    User["User asks a question"] --> Agent["Python sends the question and tool schema"]
-    Agent --> Model{"OpenRouter model response"}
-    Model -->|Direct answer| CLI["CLI prints the answer"]
-    Model -->|get_weather with a city| Tool["Python validates and runs get_weather"]
-    Tool --> Geocode["Open-Meteo converts the city to coordinates"]
-    Geocode --> Weather["Open-Meteo returns current conditions"]
-    Weather --> Result["Python sends the result and call ID back to the model"]
-    Result --> Answer["Model writes the final answer"]
-    Answer --> CLI
+```text
+User asks a question
+        |
+        v
+Python sends the question and tool schema
+        |
+        v
+OpenRouter model response
+        |
+        +-- Direct answer --> CLI prints the answer
+        |
+        +-- get_weather with a city
+                |
+                v
+            Python validates and runs get_weather
+                |
+                v
+            Open-Meteo converts the city to coordinates
+                |
+                v
+            Open-Meteo returns current conditions
+                |
+                v
+            Python sends the result and call ID back to the model
+                |
+                v
+            Model writes the final answer
+                |
+                v
+            CLI prints the answer
 ```
 
 1. The model receives a question about Pune along with the available tool schema.
