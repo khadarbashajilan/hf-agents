@@ -1,5 +1,46 @@
 # Unit 1 · Agents and tool calling
 
+## How to use
+
+Use Python 3.10 or newer and `uv`. [Set up your OpenRouter key](#configure-openrouter), then run from the repository root:
+
+```bash
+cd unit1
+uv run alfred1 "What is the weather in Pune?"
+```
+
+The first `uv run` installs the project's dependencies. Pass the whole question as a single quoted argument. Weather questions use the weather tool when it's enabled.
+
+### Try more commands
+
+Run these from `unit1`:
+
+```bash
+uv run alfred1 "What causes rain?"
+uv run alfred1 "What is the current weather in London, United Kingdom?"
+uv run alfred1 tools list
+uv run alfred1 --help
+```
+
+If the weather tool shows as off, run `uv run alfred1 tools on` and retry the weather question. Use `uv run alfred1 tools off` to turn it off.
+
+## Configure OpenRouter
+
+The CLI checks the `OPENROUTER_API_KEY` environment variable first. It then reads `$XDG_CONFIG_HOME/openrouter/env` if `XDG_CONFIG_HOME` is set, or `~/.config/openrouter/env` otherwise. You can reuse an existing key in that file. The file entry looks like this:
+
+```bash
+OPENROUTER_API_KEY='your-openrouter-key'
+```
+
+To enter the key for the current Bash session, run:
+
+```bash
+read -rsp 'OpenRouter API key: ' OPENROUTER_API_KEY && printf '\n'
+export OPENROUTER_API_KEY
+```
+
+The default model is `openrouter/free`. Set `OPENROUTER_MODEL` to choose another model. Use a model that supports tool calling for weather questions.
+
 ## The model and the agent
 
 - **LLM (large language model)** — Produces an answer or requests a tool when it needs information it can look up.
