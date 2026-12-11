@@ -46,7 +46,7 @@ read -rsp 'OpenRouter API key: ' OPENROUTER_API_KEY && printf '\n'
 export OPENROUTER_API_KEY
 ```
 
-The default model is `openrouter/free`. Pass `--model provider/model` or set `OPENROUTER_MODEL` to choose another model that supports tool calling.
+The default model is `openrouter/free`. Pass `--model provider/model:free` or set `OPENROUTER_MODEL` to choose a free variant that supports tool calling.
 
 ## The ReAct loop
 
@@ -81,4 +81,4 @@ The notebook stores messages and an optional image path. The CLI only needs the 
 - [`agent.py`](src/agent1/agent.py) defines the ReAct graph and its routing.
 - [`tools.py`](src/agent1/tools.py) contains the character-counting tool.
 - [`cli.py`](src/agent1/cli.py) accepts the question and prints the trace.
-- [`config.py`](src/agent1/config.py) resolves the OpenRouter key.
+- The [shared OpenRouter package](../../shared/openrouter-client/) resolves credentials and creates the client.

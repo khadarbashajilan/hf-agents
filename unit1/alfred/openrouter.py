@@ -1,26 +1,21 @@
-"""Send chat-completion requests to OpenRouter."""
+"""Translate OpenRouter chat responses for Alfred's weather tool loop."""
 
-from openai import APIConnectionError, APIStatusError, OpenAI, RateLimitError
+from httpx import RequestError
+from openrouter import OpenRouter
+from openrouter.errors import OpenRouterError
 
-OPENROUTER_URL = "https://openrouter.ai/api/v1"
-DEFAULT_MODEL = "openrouter/free"
 
-
-def complete(payload: dict, api_key: str) -> dict:
-    """Send a request and return the assistant message."""
+def complete(payload: dict, client: OpenRouter) -> dict:
+    """Send a request on the existing client and return its assistant message."""
     try:
-        with OpenAI(
-            api_key=api_key, base_url=OPENROUTER_URL, timeout=30, max_retries=0
-        ) as client:
-            completion = client.chat.completions.create(**payload)
-    except RateLimitError as error:
-        raise ValueError("OpenRouter rate limit reached (HTTP 429)") from error
-    except APIStatusError as error:
+        completion = client.chat.send(**payload)
+    except OpenRouterError as error:
+        if error.status_code == 429:
+            raise ValueError("OpenRouter rate limit reached (HTTP 429)") from error
         raise ValueError(f"OpenRouter request failed (HTTP {error.status_code})") from error
-    except APIConnectionError as error:
-        raise ValueError(f"OpenRouter request failed ({error})") from error
+    except RequestError as error:
+        raise ValueError("Could not connect to OpenRouter or the request timed out") from error
 
-    choices = getattr(completion, "choices", None)
-    if not choices or choices[0].message is None:
+    if not completion.choices or completion.choices[0].message is None:
         raise ValueError("Unexpected response from OpenRouter")
-    return choices[0].message.model_dump(exclude_unset=True)
+    return completion.choices[0].message.model_dump(by_alias=True, exclude_unset=True)

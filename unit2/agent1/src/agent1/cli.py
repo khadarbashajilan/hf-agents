@@ -2,16 +2,15 @@
 
 import argparse
 import json
-import os
 import sys
 
+from hf_openrouter import create_chat_model, free_model_id, load_openrouter_key
+from httpx import RequestError
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
-from langchain_openai import ChatOpenAI
 from langgraph.errors import GraphRecursionError
-from openai import OpenAIError
+from openrouter.errors import OpenRouterError
 
 from .agent import build_graph
-from .config import load_openrouter_key
 
 
 def _print_message(message: AnyMessage) -> None:
@@ -32,8 +31,7 @@ def main() -> int:
     parser.add_argument("question", help="a question about a character count")
     parser.add_argument(
         "--model",
-        default=os.getenv("OPENROUTER_MODEL") or "openrouter/free",
-        help="OpenRouter model ID (defaults to OPENROUTER_MODEL or openrouter/free)",
+        help="free OpenRouter model ID (defaults to OPENROUTER_MODEL or openrouter/free)",
     )
     args = parser.parse_args()
     question = args.question.strip()
@@ -52,16 +50,9 @@ def main() -> int:
         )
         return 1
 
-    model = ChatOpenAI(
-        model=args.model,
-        api_key=api_key,
-        base_url="https://openrouter.ai/api/v1",
-        temperature=0,
-        timeout=30,
-        max_retries=0,
-    )
-    graph = build_graph(model)
     try:
+        model = create_chat_model(free_model_id(args.model), api_key)
+        graph = build_graph(model)
         for update in graph.stream(
             {"messages": [HumanMessage(content=question)]},
             config={"recursion_limit": 12},
@@ -70,7 +61,13 @@ def main() -> int:
             for node in update.values():
                 for message in node["messages"]:
                     _print_message(message)
-    except (OpenAIError, GraphRecursionError) as error:
+    except OpenRouterError as error:
+        print(f"agent1: OpenRouter request failed (HTTP {error.status_code})", file=sys.stderr)
+        return 1
+    except RequestError:
+        print("agent1: Could not connect to OpenRouter or the request timed out.", file=sys.stderr)
+        return 1
+    except (ValueError, GraphRecursionError) as error:
         print(f"agent1: {str(error).replace(api_key, '[redacted]')}", file=sys.stderr)
         return 1
     return 0

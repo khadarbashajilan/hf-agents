@@ -1,7 +1,7 @@
 """Build the LangGraph assistant and its tool-calling loop."""
 
 from langchain_core.messages import SystemMessage
-from langchain_openai import ChatOpenAI
+from langchain_openrouter import ChatOpenRouter
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
@@ -9,7 +9,7 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from .tools import count_character
 
 
-def build_graph(model: ChatOpenAI) -> CompiledStateGraph:
+def build_graph(model: ChatOpenRouter) -> CompiledStateGraph:
     """Build the assistant and tool loop using the conversation as graph state."""
     tools = [count_character]
     model_with_tools = model.bind_tools(tools)

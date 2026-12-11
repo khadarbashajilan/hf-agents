@@ -1,12 +1,11 @@
 """Parse terminal commands and display Alfred's answer."""
 
 import argparse
-import os
 import sys
 
+from hf_openrouter import create_client, free_model_id, load_openrouter_key
+
 from .agent import answer_question
-from .config import load_openrouter_key
-from .openrouter import DEFAULT_MODEL
 
 
 def main() -> int:
@@ -24,8 +23,9 @@ def main() -> int:
         api_key = load_openrouter_key()
         if not api_key:
             raise ValueError("set OPENROUTER_API_KEY or configure openrouter/env")
-        model = os.getenv("OPENROUTER_MODEL") or DEFAULT_MODEL
-        print(answer_question(question, api_key, model))
+        model = free_model_id()
+        with create_client(api_key) as client:
+            print(answer_question(question, client, model))
     except (OSError, ValueError) as error:
         print(f"alfred1: {error}", file=sys.stderr)
         return 1

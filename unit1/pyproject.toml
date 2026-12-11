@@ -8,13 +8,16 @@ version = "0.1.0"
 description = "Ask Alfred questions and check current weather."
 requires-python = ">=3.10"
 dependencies = [
-    "openai>=2,<3",
+    "hf-openrouter-client==0.1.0",
     "pydantic>=2,<3",
     "requests>=2.32,<3",
 ]
 
 [project.scripts]
 alfred1 = "alfred.cli:main"
+
+[tool.uv.sources]
+hf-openrouter-client = { path = "../shared/openrouter-client" }
 
 [tool.setuptools]
 packages = ["alfred"]

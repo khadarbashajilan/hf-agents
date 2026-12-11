@@ -9,13 +9,15 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "langchain-core>=1,<2",
-    "langchain-openai>=1.2,<2",
+    "hf-openrouter-client[langchain]==0.1.0",
     "langgraph>=1.2,<2",
-    "openai>=2,<3",
 ]
 
 [project.scripts]
 agent1 = "agent1.cli:main"
+
+[tool.uv.sources]
+hf-openrouter-client = { path = "../../shared/openrouter-client" }
 
 [build-system]
 requires = ["uv_build>=0.12.23,<0.13.0"]

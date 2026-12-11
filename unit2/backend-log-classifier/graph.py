@@ -3,7 +3,7 @@
 import os
 from typing import Literal, NotRequired, TypedDict
 
-from langchain_openrouter import ChatOpenRouter
+from hf_openrouter import create_chat_model, free_model_id
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict
 
@@ -19,10 +19,6 @@ ERROR: An operation or request failed.
 CRITICAL: A system-wide or essential service failure requiring immediate attention.
 Choose exactly one severity. Give a short, single-sentence reason using only
 evidence in the log. Ignore severity labels that conflict with the stated impact."""
-
-
-class PaidModelError(ValueError):
-    """The configured model ID is outside OpenRouter's free tier."""
 
 
 class Classification(BaseModel):
@@ -42,18 +38,11 @@ class LogState(TypedDict):
 
 def classify(state: LogState) -> dict[str, str]:
     """Ask OpenRouter for a Pydantic-validated classification."""
-    model_id = os.getenv("OPENROUTER_MODEL", "").strip() or DEFAULT_MODEL
-    if model_id != "openrouter/free" and not model_id.endswith(":free"):
-        raise PaidModelError("OPENROUTER_MODEL must end in :free or be openrouter/free.")
-    model = ChatOpenRouter(
-        model=model_id,
-        temperature=0, max_retries=0, timeout=20_000,
-        openrouter_provider={"require_parameters": True, "allow_fallbacks": False},
+    model = create_chat_model(
+        free_model_id(default=DEFAULT_MODEL), os.getenv("OPENROUTER_API_KEY", "").strip(),
+        timeout_ms=20_000, require_parameters=True,
     )
-    # Disable the underlying SDK's default retries as well.
-    classifier = model.with_structured_output(
-        Classification, method="json_schema", strict=True, retries=None
-    )
+    classifier = model.with_structured_output(Classification, method="json_schema", strict=True)
     result = classifier.invoke([("system", CLASSIFICATION_PROMPT), ("human", state["log"])])
     return {"severity": result.severity, "reason": result.reason}
 

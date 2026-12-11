@@ -4,12 +4,13 @@ import argparse
 import os
 import sys
 
+from hf_openrouter import PaidModelError
 from httpx import RequestError
 from langchain_core.exceptions import OutputParserException
 from openrouter.errors import OpenRouterError
 from pydantic import ValidationError
 
-from graph import PaidModelError, build_graph
+from graph import build_graph
 
 
 def main() -> int:

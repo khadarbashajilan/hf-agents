@@ -2,9 +2,11 @@
 
 import json
 
+from hf_openrouter import DEFAULT_MODEL
+from openrouter import OpenRouter
 from pydantic import BaseModel, ConfigDict, Field
 
-from .openrouter import DEFAULT_MODEL, complete
+from .openrouter import complete
 from .weather import get_weather
 
 
@@ -41,7 +43,7 @@ SYSTEM_PROMPT = (
 )
 
 
-def answer_question(question: str, api_key: str, model: str = DEFAULT_MODEL) -> str:
+def answer_question(question: str, client: OpenRouter, model: str = DEFAULT_MODEL) -> str:
     """Return a direct answer or run one weather lookup before answering."""
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -56,7 +58,7 @@ def answer_question(question: str, api_key: str, model: str = DEFAULT_MODEL) -> 
         "parallel_tool_calls": False,
     }
 
-    reply = complete(payload, api_key)
+    reply = complete(payload, client)
     if not reply.get("tool_calls"):
         return _answer_text(reply)
 
@@ -72,7 +74,7 @@ def answer_question(question: str, api_key: str, model: str = DEFAULT_MODEL) -> 
     }
     payload["messages"] = [*messages, reply, tool_result]
     payload["tool_choice"] = "none"
-    answer = _answer_text(complete(payload, api_key))
+    answer = _answer_text(complete(payload, client))
     return f"{answer}\n\nWeather data by Open-Meteo (https://open-meteo.com/)."
 
 

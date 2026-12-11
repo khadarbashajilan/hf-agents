@@ -29,7 +29,7 @@ python cli.py "Database connection refused after three retries"
 python cli.py "All database replicas unavailable; application cannot serve requests"
 ```
 
-The CLI reads `OPENROUTER_API_KEY` from the current process. It defaults to `liquid/lfm-3-1.7b:free`, which OpenRouter lists with support for JSON Schema structured output and temperature. To override it, set `OPENROUTER_MODEL` to a compatible `:free` variant or `openrouter/free`. The CLI rejects other model IDs before sending the log and disables provider fallback. Each classification makes one synchronous model call. [Default model](https://openrouter.ai/liquid/lfm-3-1.7b:free) · [Free model router](https://openrouter.ai/openrouter/free) · [OpenRouter structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs)
+The CLI uses the [shared OpenRouter client](../../shared/openrouter-client/) and reads `OPENROUTER_API_KEY` from the current process. It defaults to `liquid/lfm-3-1.7b:free`, which OpenRouter lists with support for JSON Schema structured output and temperature. To override it, set `OPENROUTER_MODEL` to a compatible `:free` variant or `openrouter/free`. The CLI rejects other model IDs before sending the log and disables provider fallback. Each classification makes one synchronous model call. [Default model](https://openrouter.ai/liquid/lfm-3-1.7b:free) · [Free model router](https://openrouter.ai/openrouter/free) · [OpenRouter structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs)
 
 ## Graph
 

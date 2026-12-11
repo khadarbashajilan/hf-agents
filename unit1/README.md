@@ -36,7 +36,7 @@ read -rsp 'OpenRouter API key: ' OPENROUTER_API_KEY && printf '\n'
 export OPENROUTER_API_KEY
 ```
 
-The default model is `openrouter/free`. Set `OPENROUTER_MODEL` to choose another model. Use a model that supports tool calling for weather questions.
+The default model is `openrouter/free`. Set `OPENROUTER_MODEL` to choose a `:free` variant. Use a model that supports tool calling for weather questions.
 
 ## The model and the agent
 
@@ -54,7 +54,7 @@ The default model is `openrouter/free`. Set `OPENROUTER_MODEL` to choose another
 
 ## Python libraries in the flow
 
-- **OpenAI SDK (`openai`)** sends chat messages to OpenRouter and receives the model's reply.
+- **OpenRouter SDK** sends chat messages through the [shared OpenRouter client](../shared/openrouter-client/).
 - **Pydantic** generates the tool schema and validates the model's arguments from the same input definition.
 - **Requests** sends the city and coordinate lookups to Open-Meteo and reads the JSON responses.
 
