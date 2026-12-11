@@ -52,14 +52,22 @@ The default model is `openrouter/free`. Pass `--model provider/model` or set `OP
 
 The CLI follows the Colab notebook's LangGraph flow:
 
-```mermaid
-flowchart TD
-    Question["User asks a question"] --> Assistant["Assistant calls the model"]
-    Assistant --> Route{"Tool requested?"}
-    Route -->|Yes| Tool["ToolNode runs count_character"]
-    Tool --> Result["Add the count to the message history"]
-    Result --> Assistant
-    Route -->|No| Answer["CLI prints the answer"]
+```text
+       User asks a question
+                 |
+                 v
+  +--> Assistant calls the model
+  |              |
+  |              v
+  |      Tool requested? -- No --> CLI prints the answer
+  |              |
+  |             Yes
+  |              |
+  |              v
+  |      ToolNode runs count_character
+  |              |
+  |              v
+  +------ Add the count to the message history
 ```
 
 1. The **assistant** receives the question and can request `count_character` with the text and single character it wants to count.
