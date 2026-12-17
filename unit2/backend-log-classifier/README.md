@@ -67,4 +67,10 @@ for edge in build_graph().get_graph().edges:
 PY
 ```
 
-Read `cli.py` first to see the entry point. Then follow `LogState`, `Classification`, `classify()`, and `build_graph()` in `graph.py`. Finish with `route()` and the five handlers. `dataset.json` contains 25 synthetic, manually labelled examples for future evaluation.
+## Reading the code
+
+1. Start with `cli.py` for input, output, and error handling.
+2. Follow `build_graph()` in `graph.py` to see the five branches. All five nodes share `handle_severity()`, which looks up the action in `ACTIONS`.
+3. Read `classifier.py` for the prompt and OpenRouter call, then `schemas.py` for the response and graph state.
+
+`dataset.json` contains 25 synthetic, manually labelled examples for future evaluation.
