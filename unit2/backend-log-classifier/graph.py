@@ -31,8 +31,19 @@ def build_graph():
     graph.add_edge(START, "classifier")
     graph.add_conditional_edges("classifier", route)
 
-    for severity in ACTIONS:
-        graph.add_node(severity, handle_severity)
-        graph.add_edge(severity, END)
+    graph.add_node("DEBUG", handle_severity)
+    graph.add_edge("DEBUG", END)
+
+    graph.add_node("INFO", handle_severity)
+    graph.add_edge("INFO", END)
+
+    graph.add_node("WARNING", handle_severity)
+    graph.add_edge("WARNING", END)
+
+    graph.add_node("ERROR", handle_severity)
+    graph.add_edge("ERROR", END)
+
+    graph.add_node("CRITICAL", handle_severity)
+    graph.add_edge("CRITICAL", END)
 
     return graph.compile()
