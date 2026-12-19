@@ -13,9 +13,17 @@ Trace how LangGraph carries input through shared state, merges an LLM classifica
 | The router reads the classification and chooses a branch. | The router reads the severity and selects the matching handler. |
 | Each branch handles the email before reaching `END`. | Each handler sets a fixed action and goes directly to `END`. |
 
-Generating drafts and adding tracing belong to later exercises. This project focuses on the classification call and the conditional edge that follows it.
+This project focuses on the classification call and the conditional edge that follows it. Optional Langfuse tracing shows how those steps execute together.
 
 ## Setup and run
+
+If you need a local `.env`, copy [.env.example](.env.example) to `.env` and fill in `OPENROUTER_API_KEY`. Load it into your shell before running the CLI.
+
+```bash
+set -a
+source .env
+set +a
+```
 
 From the `backend-log-classifier` directory, create a virtual environment, then install the pinned dependencies. The CLI was tested with Python 3.14.
 
@@ -30,6 +38,14 @@ python cli.py "All database replicas unavailable; application cannot serve reque
 ```
 
 The CLI uses the [shared OpenRouter client](../../shared/openrouter-client/) and reads `OPENROUTER_API_KEY` from the current process. It defaults to `liquid/lfm-3-1.7b:free`, which OpenRouter lists with support for JSON Schema structured output and temperature. To override it, set `OPENROUTER_MODEL` to a compatible `:free` variant or `openrouter/free`. The CLI rejects other model IDs before sending the log and disables provider fallback. Each classification makes one synchronous model call. [Default model](https://openrouter.ai/liquid/lfm-3-1.7b:free) · [Free model router](https://openrouter.ai/openrouter/free) · [OpenRouter structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs)
+
+## Langfuse tracing
+
+To enable tracing, export `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` from your Langfuse project's API key settings. Set `LANGFUSE_BASE_URL` to your project region or self-hosted instance. If you keep these settings in the local `.env`, load them with `set -a; source .env; set +a` before running the CLI. [Langfuse setup](https://langfuse.com/integrations/frameworks/langchain)
+
+Set `LANGFUSE_TRACING_ENABLED=false` to pause tracing while keeping your keys configured. Set it to `true` or unset it to resume tracing. After changing `.env`, reload it in your shell. For a single run, use `LANGFUSE_TRACING_ENABLED=false python cli.py "Database connection refused"`.
+
+Look for `classify-backend-log` in Langfuse. The trace shows the graph path, the model and token counts when provided, and the final severity and action. It masks the input log and excludes the generated reason, message bodies, and provider error details. The CLI disables embedded media uploads and flushes traces before it exits, including on classification errors.
 
 ## Graph
 
@@ -48,7 +64,7 @@ Conditional routing
   +--> CRITICAL handler --> END
 ```
 
-1. `cli.py` calls the compiled graph's `invoke()` with the original input in `log`.
+1. `cli.py` passes the original log to `tracing.py`, which calls `invoke()` on the compiled graph.
 2. The classifier sends the log as data. The system prompt defines the severity levels and asks the model to use only the stated impact. `with_structured_output(..., method="json_schema")` sends a schema derived from the Pydantic model and validates the response locally. The `Literal` limits severity to five values. The node returns `severity` and `reason`, which LangGraph merges into the existing state. Invalid output stops the run. [ChatOpenRouter structured output](https://reference.langchain.com/python/langchain-openrouter/chat_models/ChatOpenRouter/with_structured_output)
 3. `add_conditional_edges()` calls `route()` with the updated state. The severity is also the destination node name, so exactly one handler runs. Each handler adds a fixed `action` string and its outgoing edge leads to `END`. [LangGraph Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api)
 4. The CLI prints the final severity, reason, and action. The action is a text response.

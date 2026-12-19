@@ -10,7 +10,7 @@ from langchain_core.exceptions import OutputParserException
 from openrouter.errors import OpenRouterError
 from pydantic import ValidationError
 
-from graph import build_graph
+from tracing import classify_log
 
 PROVIDER_ERRORS = {
     400: "Invalid model or unsupported JSON Schema output. Check OPENROUTER_MODEL.",
@@ -40,7 +40,7 @@ def main() -> int:
         log = read_log(parser)
         if not os.getenv("OPENROUTER_API_KEY", "").strip():
             parser.error("OPENROUTER_API_KEY is missing from this process.")
-        result = build_graph().invoke({"log": log})
+        result = classify_log(log)
     except EOFError:
         parser.error("Enter a non-empty backend log.")
     except KeyboardInterrupt:
