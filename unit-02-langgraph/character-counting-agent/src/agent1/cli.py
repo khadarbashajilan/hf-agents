@@ -1,28 +1,15 @@
 """Read terminal input and display the character-counting agent trace."""
 
 import argparse
-import json
 import sys
 
 from hf_openrouter import create_chat_model, free_model_id, load_openrouter_key
 from httpx import RequestError
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 from langgraph.errors import GraphRecursionError
 from openrouter.errors import OpenRouterError
 
-from .agent import build_graph
-
-
-def _print_message(message: AnyMessage) -> None:
-    """Print a tool request, tool result, or final answer as it arrives."""
-    if isinstance(message, ToolMessage):
-        print(f"Tool result: {message.content}", flush=True)
-    elif isinstance(message, AIMessage):
-        for call in message.tool_calls:
-            arguments = json.dumps(call["args"], ensure_ascii=False)
-            print(f"Tool call: {call['name']}({arguments})", flush=True)
-        if not message.tool_calls and message.text:
-            print(f"Answer: {message.text}", flush=True)
+from .agent import stream_messages
+from .output import print_message
 
 
 def main() -> int:
@@ -52,15 +39,8 @@ def main() -> int:
 
     try:
         model = create_chat_model(free_model_id(args.model), api_key)
-        graph = build_graph(model)
-        for update in graph.stream(
-            {"messages": [HumanMessage(content=question)]},
-            config={"recursion_limit": 12},
-            stream_mode="updates",
-        ):
-            for node in update.values():
-                for message in node["messages"]:
-                    _print_message(message)
+        for message in stream_messages(question, model):
+            print_message(message)
     except OpenRouterError as error:
         print(f"agent1: OpenRouter request failed (HTTP {error.status_code})", file=sys.stderr)
         return 1

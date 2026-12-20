@@ -17,7 +17,13 @@ This project focuses on the classification call and the conditional edge that fo
 
 ## Setup and run
 
-If you need a local `.env`, copy [.env.example](.env.example) to `.env` and fill in `OPENROUTER_API_KEY`. Load it into your shell before running the CLI.
+From the repository root, enter the classifier project directory.
+
+```bash
+cd unit-02-langgraph/backend-log-classifier
+```
+
+If you need a local `.env`, copy `.env.example` to `.env` and fill in `OPENROUTER_API_KEY`. Load it into your shell before running the CLI. [Environment template](.env.example)
 
 ```bash
 set -a
@@ -89,4 +95,6 @@ PY
 2. Follow `build_graph()` in `graph.py` to see the five branches. All five nodes share `handle_severity()`, which looks up the action in `ACTIONS`.
 3. Read `classifier.py` for the prompt and OpenRouter call, then `schemas.py` for the response and graph state.
 
-`dataset.json` contains 25 synthetic, manually labelled examples for future evaluation.
+Follow an example from input to output in the [classifier walkthrough](how-it-works.md).
+
+Use the 25 synthetic, manually labelled logs as examples for evaluation. [Severity examples](severity-examples.json)

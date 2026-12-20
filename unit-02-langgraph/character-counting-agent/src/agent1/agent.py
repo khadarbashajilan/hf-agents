@@ -1,12 +1,17 @@
-"""Build the LangGraph assistant and its tool-calling loop."""
+"""Build and run the LangGraph assistant and its tool-calling loop."""
 
-from langchain_core.messages import SystemMessage
+from collections.abc import Iterator
+
+from langchain_core.messages import AnyMessage, HumanMessage, SystemMessage
 from langchain_openrouter import ChatOpenRouter
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from .tools import count_character
+
+
+RECURSION_LIMIT = 12
 
 
 def build_graph(model: ChatOpenRouter) -> CompiledStateGraph:
@@ -34,3 +39,15 @@ def build_graph(model: ChatOpenRouter) -> CompiledStateGraph:
     graph.add_conditional_edges("assistant", tools_condition)
     graph.add_edge("tools", "assistant")
     return graph.compile()
+
+
+def stream_messages(question: str, model: ChatOpenRouter) -> Iterator[AnyMessage]:
+    """Run one question and yield each assistant or tool message in order."""
+    graph = build_graph(model)
+    for update in graph.stream(
+        {"messages": [HumanMessage(content=question)]},
+        config={"recursion_limit": RECURSION_LIMIT},
+        stream_mode="updates",
+    ):
+        for node_update in update.values():
+            yield from node_update["messages"]

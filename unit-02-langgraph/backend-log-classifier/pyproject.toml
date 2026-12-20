@@ -1,7 +1,7 @@
 [project]
 name = "backend-log-classifier"
 version = "0.1.0"
-description = "Add your description here"
+description = "Classify backend logs by severity and return an action using LangGraph."
 readme = "README.md"
 authors = [
     { name = "khadar", email = "khadarbashajilan001@gmail.com" }

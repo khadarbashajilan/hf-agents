@@ -1,11 +1,13 @@
-# Unit 1 · Agents and tool calling
+# Unit 1 · Alfred weather assistant
+
+Alfred answers general questions and can make one Open-Meteo lookup when the model asks for current weather.
 
 ## How to use
 
 Use Python 3.10 or newer and `uv`. [Set up your OpenRouter key](#configure-openrouter), then run from the repository root:
 
 ```bash
-cd unit1
+cd unit-01-alfred-weather
 uv run alfred1 "What is the weather in Pune?"
 ```
 
@@ -13,7 +15,7 @@ The first `uv run` installs the project's dependencies. Pass the whole question 
 
 ### Try more commands
 
-Run these from `unit1`:
+Run these from the Alfred project directory.
 
 ```bash
 uv run alfred1 "What causes rain?"
